@@ -3,7 +3,7 @@
 
 Installing Jenkins: 
 
-Install ubuntu ec2 instance (jenkins-master instance). 
+Install ubuntu ec2 instance (jenkins-master instance).  Open 8080 jenkins inbound port.
 
 sudo apt update \
 sudo apt install fontconfig openjdk-21-jre \
@@ -28,13 +28,19 @@ sudo systemctl enable jenkins
 
 sudo systemctl status jenkins
 
-Install another ec2 instance:
+<img src="./images/jenkins.png" alt="jenkins" width="400">
+
+Install another ec2 instance: (Jenkins Agent instance):
 
 sudo apt update
 
 sudo apt install docker.io
 
 sudo usermod -aG docker $USER
+
+sudo apt update \
+sudo apt install fontconfig openjdk-21-jre \
+java -version
 
 sudo vi /etc/ssh/sshd_config -> Uncomment PubKeyAuthentication, Authorizedkeyfiles in both master and agent instances. sudo service sshd reload
 
@@ -49,12 +55,18 @@ ls \
 sudo vi authourized_keys \
 add pub key data (shift,rightclick to paste) 
 
+<img src="./images/ssh-keygen.png" alt="ssh-keygen" width="400">
+
 In Jenkins URL: Go to Settings-> Nodes -> Built-in Node (make executors zero) \
-Add new Node - Jenkins-Agent -> Executors-2 -> root dir- /home/ubuntu -> Launch agent via SSH -> copy master private ip, private key, username-ubuntu -> Build now.
+Add new Node - Jenkins-Agent -> Executors-2 -> root dir- /home/ubuntu -> Launch agent via SSH -> copy agent ip address -> ssh with private key -> copy master private ip, private key, username-ubuntu -> Build now.
+
+<img src="./images/jenkins-node.png" alt="jenkins-node" width="400">
 
 Install Plugins in Jenkins: Maven Integration, Pipeline Maven Integration, Eclipse Temurin installer.
 
 Jenkins-> Tools -> Add maven and jdk versions to install automatically.
+
+<img src="./images/jenkins-tools.png" alt="jenkins-tools" width="400">
 
 Intergrate Sonarqube: 
 
