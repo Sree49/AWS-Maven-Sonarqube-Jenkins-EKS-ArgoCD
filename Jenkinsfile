@@ -29,6 +29,19 @@ pipeline {
                     git branch: 'main', credentialsId: 'github', url: 'https://github.com/Sree49/AWS.git'
                 }
         }
+	  stage('Environment Check') {
+    steps {
+        sh '''
+        echo "JAVA_HOME=$JAVA_HOME"
+        which java
+        java -version
+        which javac
+        javac -version
+        mvn -version
+        '''
+    }
+}
+
     stage("Build Application"){
             steps {
                 sh "mvn clean package"
@@ -93,28 +106,8 @@ pipeline {
                }
            }
        }
-	  stage("Update the Deployment Tags") {
-            steps {
-                sh """
-                   cat deployment.yaml
-                   sed -i 's/${APP_NAME}.*/${APP_NAME}:${IMAGE_TAG}/g' deployment.yaml
-                   cat deployment.yaml
-                """
-            }
-        }
-	  stage("Push the changed deployment file to Git") {
-            steps {
-                sh """
-                   git config --global user.name "Sree49"
-                   git config --global user.email "sreenija4363@gmail.com"
-                   git add deployment.yaml
-                   git commit -m "Updated Deployment Manifest with iamge tag"
-                """
-                withCredentials([gitUsernamePassword(credentialsId: 'github', gitToolName: 'Default')]) {
-                  sh "git push https://github.com/Sree49/AWS.git main"
-                }
-            }
-	  }
+	  
+	  
 	  stage ('Cleanup Artifacts') {
            steps {
                script {
@@ -123,14 +116,15 @@ pipeline {
                }
           }
        }
+
 	  stage("Trigger CD Pipeline") {
             steps {
                 script {
-                    sh "curl -v -k --user sreenija:${JENKINS_API_TOKEN} -X POST -H 'cache-control: no-cache' -H 'content-type: application/x-www-form-urlencoded' --data 'IMAGE_TAG=${IMAGE_TAG}' 'http://ec2-16-179-200-12.ap-southeast-2.compute.amazonaws.com:8080/job/Project/buildWithParameters?token=gitopstoken'"
+                    sh "curl -v -k --user admin:${JENKINS_API_TOKEN} -X POST -H 'cache-control: no-cache' -H 'content-type: application/x-www-form-urlencoded' --data 'IMAGE_TAG=${IMAGE_TAG}' 'http://ec2-3-26-212-42.ap-southeast-2.compute.amazonaws.com:8080/job/CD-Pipeline/buildWithParameters?token=gitops-token'"
                 }
             }
        }
-    
-
+	
+                      
   }
 }
