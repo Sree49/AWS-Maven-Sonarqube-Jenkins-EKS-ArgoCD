@@ -1,46 +1,41 @@
 # AWS- Deploy Maven Project to Kubernetes Using Jenkins | End to End DevOps Project | CI/CD
 
 
-Installing Jenkins: 
+# Installing Jenkins: 
 
-Install ubuntu ec2 instance (jenkins-master instance).  Open 8080 jenkins inbound port.
+## Install ubuntu ec2 instance (jenkins-master instance).  Open 8080 jenkins inbound port.
 
-sudo apt update \
-sudo apt install fontconfig openjdk-21-jre \
-java -version
+      sudo apt update 
+      sudo apt install fontconfig openjdk-21-jre 
+      java -version
 
-Install jenkins: \
-sudo mkdir -p /etc/apt/keyrings
+## Install jenkins: 
+      sudo mkdir -p /etc/apt/keyrings
 
-sudo wget -O /etc/apt/keyrings/jenkins-keyring.asc \
-  https://pkg.jenkins.io/debian-stable/jenkins.io-2026.key
+      sudo wget -O /etc/apt/keyrings/jenkins-keyring.asc \
+        https://pkg.jenkins.io/debian-stable/jenkins.io-2026.key
   
-echo "deb [signed-by=/etc/apt/keyrings/jenkins-keyring.asc]" \
-  https://pkg.jenkins.io/debian-stable binary/ | sudo tee \
-  /etc/apt/sources.list.d/jenkins.list > /dev/null
-
-  
-sudo apt update 
-
-sudo apt install jenkins
-
-sudo systemctl enable jenkins
-
-sudo systemctl status jenkins
+      echo "deb [signed-by=/etc/apt/keyrings/jenkins-keyring.asc]" \
+        https://pkg.jenkins.io/debian-stable binary/ | sudo tee \
+        /etc/apt/sources.list.d/jenkins.list > /dev/null
+        
+      sudo apt update 
+      sudo apt install jenkins
+      sudo systemctl enable jenkins
+      sudo systemctl status jenkins
 
 <img src="./images/jenkins.png" alt="jenkins" width="400">
 
-Install another ec2 instance: (Jenkins Agent instance):
+## Install another ec2 instance: (Jenkins Agent instance):
 
-sudo apt update
-
-sudo apt install docker.io
-
-sudo usermod -aG docker $USER
-
-sudo apt update \
-sudo apt install fontconfig openjdk-21-jre \
-java -version
+      sudo apt update
+      sudo apt install docker.io
+      sudo usermod -aG docker $USER
+      sudo apt update
+      sudo apt install fontconfig openjdk-21-jre
+      java -version
+      sudo apt install maven
+      mvn -version
 
 sudo vi /etc/ssh/sshd_config -> Uncomment PubKeyAuthentication, Authorizedkeyfiles in both master and agent instances. sudo service sshd reload
 
@@ -68,41 +63,42 @@ Jenkins-> Tools -> Add maven and jdk versions to install automatically.
 
 <img src="./images/jenkins-tools.png" alt="jenkins-tools" width="400">
 
-Intergrate Sonarqube: 
+# Intergrate Sonarqube: 
 
-Install new ubuntu server for sonarqube:
-$ sudo apt update
-    $ sudo apt upgrade
+## Install new ubuntu server for sonarqube: 
+      sudo apt update 
+      sudo apt upgrade 
+
 ## Add PostgresSQL repository
-    $ sudo sh -c 'echo "deb http://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" > /etc/apt/sources.list.d/pgdg.list'
-    $ wget -qO- https://www.postgresql.org/media/keys/ACCC4CF8.asc | sudo tee /etc/apt/trusted.gpg.d/pgdg.asc &>/dev/null
+     sudo sh -c 'echo "deb http://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" > /etc/apt/sources.list.d/pgdg.list'
+     wget -qO- https://www.postgresql.org/media/keys/ACCC4CF8.asc | sudo tee /etc/apt/trusted.gpg.d/pgdg.asc &>/dev/null
 ## Install PostgreSQL
      sudo apt update
      sudo apt-get -y install postgresql postgresql-contrib
      sudo systemctl enable postgresql
 ## Create Database for Sonarqube
-    $ sudo passwd postgres
-    $ su - postgres
-    $ createuser sonar
-    $ psql 
-    $ ALTER USER sonar WITH ENCRYPTED password 'sonar';
-    $ CREATE DATABASE sonarqube OWNER sonar;
-    $ grant all privileges on DATABASE sonarqube to sonar;
-    $ \q
-    $ exit
+     sudo passwd postgres
+     su - postgres
+     createuser sonar
+     psql 
+     ALTER USER sonar WITH ENCRYPTED password 'sonar';
+     CREATE DATABASE sonarqube OWNER sonar;
+     grant all privileges on DATABASE sonarqube to sonar;
+     \q
+     exit
 ## Add Adoptium repository
-    $ sudo bash
-    $ wget -O - https://packages.adoptium.net/artifactory/api/gpg/key/public | tee /etc/apt/keyrings/adoptium.asc
-    $ echo "deb [signed-by=/etc/apt/keyrings/adoptium.asc] https://packages.adoptium.net/artifactory/deb $(awk -F= '/^VERSION_CODENAME/{print$2}' /etc/os-release) main" | tee /etc/apt/sources.list.d/adoptium.list
- ## Install Java 17
-    $ apt update
-    $ apt install temurin-17-jdk
-    $ update-alternatives --config java
-    $ /usr/bin/java --version
-    $ exit 
+     sudo bash
+     wget -O - https://packages.adoptium.net/artifactory/api/gpg/key/public | tee /etc/apt/keyrings/adoptium.asc
+     echo "deb [signed-by=/etc/apt/keyrings/adoptium.asc] https://packages.adoptium.net/artifactory/deb $(awk -F= '/^VERSION_CODENAME/{print$2}' /etc/os-release) main" | tee /etc/apt/sources.list.d/adoptium.list
+ ## Install Java 21
+     apt update
+     apt install temurin-21-jdk
+     update-alternatives --config java
+     /usr/bin/java --version
+     exit 
 ## Linux Kernel Tuning
    # Increase Limits
-    $ sudo vim /etc/security/limits.conf
+     sudo vim /etc/security/limits.conf
     //Paste the below values at the bottom of the file
     sonarqube   -   nofile   65536
     sonarqube   -   nproc    4096
@@ -114,22 +110,23 @@ $ sudo apt update
 
 #### Sonarqube Installation ####
 ## Download and Extract
-    $ sudo wget https://binaries.sonarsource.com/Distribution/sonarqube/sonarqube-9.9.0.65466.zip
-    $ sudo apt install unzip
-    $ sudo unzip sonarqube-9.9.0.65466.zip -d /opt
-    $ sudo mv /opt/sonarqube-9.9.0.65466 /opt/sonarqube
+     sudo wget https://binaries.sonarsource.com/Distribution/sonarqube/sonarqube-9.9.0.65466.zip //not worked
+     scp -i ./Downloads/vm01.pem "C:\Users\User\Downloads\sonarqube-26.11.0.134175.zip" ubuntu@<pub-ip>:/home/ubuntu
+     sudo apt install unzip
+     sudo unzip sonarqube-26.11.0.134175.zip -d /opt
+     sudo mv /opt/sonarqube-26.11.0.134175 /opt/sonarqube
 ## Create user and set permissions
-     $ sudo groupadd sonar
-     $ sudo useradd -c "user to run SonarQube" -d /opt/sonarqube -g sonar sonar
-     $ sudo chown sonar:sonar /opt/sonarqube -R
+      sudo groupadd sonar
+      sudo useradd -c "user to run SonarQube" -d /opt/sonarqube -g sonar sonar
+      sudo chown sonar:sonar /opt/sonarqube -R
 ## Update Sonarqube properties with DB credentials
-     $ sudo vim /opt/sonarqube/conf/sonar.properties
+      sudo vim /opt/sonarqube/conf/sonar.properties
      //Find and replace the below values, you might need to add the sonar.jdbc.url
      sonar.jdbc.username=sonar
      sonar.jdbc.password=sonar
      sonar.jdbc.url=jdbc:postgresql://localhost:5432/sonarqube
 ## Create service for Sonarqube
-$ sudo vim /etc/systemd/system/sonar.service
+ sudo vim /etc/systemd/system/sonar.service
 //Paste the below into the file
      [Unit]
      Description=SonarQube service
@@ -152,17 +149,17 @@ $ sudo vim /etc/systemd/system/sonar.service
      WantedBy=multi-user.target
 
 ## Start Sonarqube and Enable service
-     $ sudo systemctl start sonar
-     $ sudo systemctl enable sonar
-     $ sudo systemctl status sonar
+      sudo systemctl start sonar
+      sudo systemctl enable sonar
+      sudo systemctl status sonar
 
 ## Watch log files and monitor for startup
-     $ sudo tail -f /opt/sonarqube/logs/sonar.log
+      sudo tail -f /opt/sonarqube/logs/sonar.log
 
 
 open 9000 port on server.
 
-In Sonarqube portal-> Administration->Security- > create token.
+In Sonarqube portal-> My account->Security- > create token.
 
 In Jenkins Portal-> Add sonar credential as secret text.
 
@@ -172,14 +169,22 @@ Jenkins-Portal -> Tools -> Check Install sonarqube automatically and save.
 
 Jenkins Portal-> System -> Add Sonarqube connection - server url, token select and save.
 
-Create webhook in sonarqube. Administration-> Webhook -> give http://<jenkins-ip>:8080/sonarqube-webhook/ and create.
+<img src="./images/sonarqube-token.png" alt="sonarqube-token" width="400">
+
+Create github token as well.
+
+Create webhook in sonarqube. Administration-> Webhook -> give http://<jenkins-ip>:8080/sonarqube-webhook/ and create. 
+
+<img src="./images/sonarqube-webhook.png" alt="sonarqube-webhook" width="400">
+
 Build Jenkins job.
 
+<img src="./images/jenkins-job.png" alt="jenkins-job" width="400">
 
-Docker Setup:
+
+## Docker Setup:
 
 Create Jenkins credential to store docker username and secret.
-
 
 Kubernetes Setup:
 
