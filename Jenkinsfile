@@ -29,6 +29,19 @@ pipeline {
                     git branch: 'main', credentialsId: 'github', url: 'https://github.com/Sree49/AWS.git'
                 }
         }
+	  stage('Environment Check') {
+    steps {
+        sh '''
+        echo "JAVA_HOME=$JAVA_HOME"
+        which java
+        java -version
+        which javac
+        javac -version
+        mvn -version
+        '''
+    }
+}
+
     stage("Build Application"){
             steps {
                 sh "mvn clean package"
