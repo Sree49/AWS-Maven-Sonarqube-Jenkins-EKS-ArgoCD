@@ -353,7 +353,7 @@ App:
 
 <img src="./images/app.png" alt="app" width="400">
 
-============================================================= Cleanup =============================================================
+## Cleanup 
 
 $ kubectl get all \
 $ kubectl delete deployment.apps/register-app-deployment       //it will delete the deployment \
